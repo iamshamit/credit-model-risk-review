@@ -1,0 +1,366 @@
+﻿
+===== data_audit =====
+check_id                                                             check    dimension severity  rows_failed  pct_of_book status
+   DQ-01                                         Monthly income is missing Completeness     High        29731        19.82   FAIL
+   DQ-02                                   Number of dependents is missing Completeness   Medium         3924         2.62   FAIL
+   DQ-03                     Borrower age below 18 (cannot legally borrow)     Validity     High            1         0.00   FAIL
+   DQ-04                            Credit utilisation above 100% of limit     Validity   Medium         3321         2.21   FAIL
+   DQ-05      Late-payment counts of 96/98 (system codes, not real counts)     Validity     High          269         0.18   FAIL
+   DQ-06 Debt ratio above 100x (likely raw debt stored instead of a ratio)  Consistency   Medium        24380        16.25   FAIL
+   DQ-07                                      Monthly income recorded as 0     Validity   Medium         1634         1.09   FAIL
+   DQ-08             Duplicate borrower records (all attributes identical)   Uniqueness      Low          609         0.41   FAIL 
+
+== default_rate_by_age_band
+age_band  borrowers  default_rate_pct
+  1. <30       8820             11.73
+2. 30-44      38982              9.49
+3. 45-59      53879              7.04
+  4. 60+      48318              3.10
+
+== default_rate_by_past_delinquency
+times_90_days_late  borrowers  default_rate_pct
+           0 times     141662              4.63
+            1 time       5243             33.66
+          2+ times       2826             55.20
+
+== default_rate_when_income_missing
+ income_status  borrowers  default_rate_pct
+income missing      29731              5.61
+income present     120269              6.95
+
+
+===== model =====
+{
+  "cleaning": {
+    "rows_in": 150000,
+    "dropped_duplicates": 609,
+    "dropped_invalid_age_or_96_98_codes": 226,
+    "income_missing_flagged": 29141,
+    "rows_out": 149165
+  },
+  "train_rows": 104415,
+  "test_rows": 44750,
+  "auc": 0.8485,
+  "gini": 0.697,
+  "ks": 0.5394,
+  "avg_predicted_pd": 0.0659,
+  "actual_default_rate": 0.0662,
+  "decision_mix": {
+    "Approve": 0.7099,
+    "Refer to underwriter": 0.192,
+    "Decline": 0.0982
+  },
+  "coefficients": {
+    "utilization": 0.701,
+    "age": -0.264,
+    "late_30_59": 0.2248,
+    "late_60_89": 0.1278,
+    "late_90": 0.1599,
+    "total_delinquency": 0.228,
+    "debt_ratio": -0.1892,
+    "log_income": -0.1708,
+    "income_missing": 0.0074,
+    "open_credit_lines": 0.1662,
+    "real_estate_loans": 0.0747,
+    "dependents": 0.061
+  }
+}
+
+===== model_controls =====
+{
+  "explainability": {
+    "global_importance_mean_abs_shap": {
+      "utilization": 0.6144,
+      "age": 0.2203,
+      "open_credit_lines": 0.1266,
+      "total_delinquency": 0.1171,
+      "late_30_59": 0.114,
+      "log_income": 0.0875,
+      "late_90": 0.0642,
+      "debt_ratio": 0.0596,
+      "late_60_89": 0.0565,
+      "real_estate_loans": 0.0544,
+      "dependents": 0.0486,
+      "income_missing": 0.0051
+    },
+    "example_highest_risk_applicant": {
+      "pd": 0.9999,
+      "reasons": [
+        {
+          "feature": "total_delinquency",
+          "value": 47.0,
+          "impact": 5.078
+        },
+        {
+          "feature": "late_90",
+          "value": 12.0,
+          "impact": 3.934
+        },
+        {
+          "feature": "late_60_89",
+          "value": 5.0,
+          "impact": 1.903
+        }
+      ]
+    }
+  },
+  "fairness": {
+    "by_age_band": [
+      {
+        "age": "<30",
+        "approval_rate": 0.4486,
+        "good_borrowers_not_approved": 0.5054
+      },
+      {
+        "age": "30-44",
+        "approval_rate": 0.5751,
+        "good_borrowers_not_approved": 0.3806
+      },
+      {
+        "age": "45-59",
+        "approval_rate": 0.701,
+        "good_borrowers_not_approved": 0.2636
+      },
+      {
+        "age": "60+",
+        "approval_rate": 0.8769,
+        "good_borrowers_not_approved": 0.1075
+      }
+    ],
+    "disparate_impact_ratio": 0.5116,
+    "four_fifths_rule": "FAIL",
+    "without_age_feature": {
+      "auc": 0.8445,
+      "auc_with_age": 0.8485,
+      "by_age_band": [
+        {
+          "age": "<30",
+          "approval_rate": 0.5334,
+          "good_borrowers_not_approved": 0.4188
+        },
+        {
+          "age": "30-44",
+          "approval_rate": 0.6273,
+          "good_borrowers_not_approved": 0.3272
+        },
+        {
+          "age": "45-59",
+          "approval_rate": 0.6949,
+          "good_borrowers_not_approved": 0.27
+        },
+        {
+          "age": "60+",
+          "approval_rate": 0.8354,
+          "good_borrowers_not_approved": 0.148
+        }
+      ],
+      "disparate_impact_ratio": 0.6385,
+      "four_fifths_rule": "FAIL"
+    }
+  },
+  "drift": {
+    "train_vs_test": [
+      {
+        "feature": "utilization",
+        "psi": 0.0003,
+        "status": "Stable"
+      },
+      {
+        "feature": "age",
+        "psi": 0.0005,
+        "status": "Stable"
+      },
+      {
+        "feature": "late_30_59",
+        "psi": 0.0,
+        "status": "Stable"
+      },
+      {
+        "feature": "late_60_89",
+        "psi": 0.0,
+        "status": "Stable"
+      },
+      {
+        "feature": "late_90",
+        "psi": 0.0,
+        "status": "Stable"
+      },
+      {
+        "feature": "total_delinquency",
+        "psi": 0.0,
+        "status": "Stable"
+      },
+      {
+        "feature": "debt_ratio",
+        "psi": 0.0009,
+        "status": "Stable"
+      },
+      {
+        "feature": "log_income",
+        "psi": 0.0004,
+        "status": "Stable"
+      },
+      {
+        "feature": "open_credit_lines",
+        "psi": 0.0004,
+        "status": "Stable"
+      },
+      {
+        "feature": "real_estate_loans",
+        "psi": 0.0001,
+        "status": "Stable"
+      },
+      {
+        "feature": "dependents",
+        "psi": 0.0001,
+        "status": "Stable"
+      },
+      {
+        "feature": "SCORE",
+        "psi": 0.0004,
+        "status": "Stable"
+      }
+    ],
+    "train_vs_stressed_scenario": [
+      {
+        "feature": "utilization",
+        "psi": 0.1825,
+        "status": "Monitor"
+      },
+      {
+        "feature": "age",
+        "psi": 0.0988,
+        "status": "Stable"
+      },
+      {
+        "feature": "late_30_59",
+        "psi": 0.0966,
+        "status": "Stable"
+      },
+      {
+        "feature": "late_60_89",
+        "psi": 0.0,
+        "status": "Stable"
+      },
+      {
+        "feature": "late_90",
+        "psi": 0.0,
+        "status": "Stable"
+      },
+      {
+        "feature": "total_delinquency",
+        "psi": 0.1087,
+        "status": "Monitor"
+      },
+      {
+        "feature": "debt_ratio",
+        "psi": 0.0051,
+        "status": "Stable"
+      },
+      {
+        "feature": "log_income",
+        "psi": 0.2301,
+        "status": "Monitor"
+      },
+      {
+        "feature": "open_credit_lines",
+        "psi": 0.0098,
+        "status": "Stable"
+      },
+      {
+        "feature": "real_estate_loans",
+        "psi": 0.0114,
+        "status": "Stable"
+      },
+      {
+        "feature": "dependents",
+        "psi": 0.0012,
+        "status": "Stable"
+      },
+      {
+        "feature": "SCORE",
+        "psi": 0.2296,
+        "status": "Monitor"
+      }
+    ]
+  },
+  "calibration_by_decile": [
+    {
+      "decile": 1,
+      "borrowers": 4475,
+      "predicted_pd": 0.0099,
+      "actual_rate": 0.0049
+    },
+    {
+      "decile": 2,
+      "borrowers": 4475,
+      "predicted_pd": 0.0137,
+      "actual_rate": 0.0069
+    },
+    {
+      "decile": 3,
+      "borrowers": 4475,
+      "predicted_pd": 0.017,
+      "actual_rate": 0.0123
+    },
+    {
+      "decile": 4,
+      "borrowers": 4475,
+      "predicted_pd": 0.0205,
+      "actual_rate": 0.0145
+    },
+    {
+      "decile": 5,
+      "borrowers": 4475,
+      "predicted_pd": 0.0248,
+      "actual_rate": 0.0145
+    },
+    {
+      "decile": 6,
+      "borrowers": 4475,
+      "predicted_pd": 0.0316,
+      "actual_rate": 0.0328
+    },
+    {
+      "decile": 7,
+      "borrowers": 4475,
+      "predicted_pd": 0.0436,
+      "actual_rate": 0.0476
+    },
+    {
+      "decile": 8,
+      "borrowers": 4475,
+      "predicted_pd": 0.0657,
+      "actual_rate": 0.0697
+    },
+    {
+      "decile": 9,
+      "borrowers": 4475,
+      "predicted_pd": 0.107,
+      "actual_rate": 0.1164
+    },
+    {
+      "decile": 10,
+      "borrowers": 4475,
+      "predicted_pd": 0.3256,
+      "actual_rate": 0.3421
+    }
+  ]
+}
+
+===== risk_register =====
+risk_id              area rating    status                                                                                    finding
+   R-01      Data quality   High      Open                                    DQ-01: Monthly income is missing - 29,731 rows (19.82%)
+   R-06      Data quality   High      Open DQ-06: Debt ratio above 100x (likely raw debt stored instead of a ratio) - 24,380 rows ...
+   R-11          Fairness   High      Open Approval rate ratio by age band = 0.5116 (<0.80). Under-30s approved 45% vs 60+ 88%. Re...
+   R-02      Data quality Medium      Open                                DQ-02: Number of dependents is missing - 3,924 rows (2.62%)
+   R-03      Data quality Medium      Open                       DQ-03: Borrower age below 18 (cannot legally borrow) - 1 rows (0.0%)
+   R-04      Data quality Medium      Open                         DQ-04: Credit utilisation above 100% of limit - 3,321 rows (2.21%)
+   R-05      Data quality Medium      Open     DQ-05: Late-payment counts of 96/98 (system codes, not real counts) - 269 rows (0.18%)
+   R-07      Data quality Medium      Open                                   DQ-07: Monthly income recorded as 0 - 1,634 rows (1.09%)
+   R-10 Model calibration Medium      Open  Predicted PD off by >20% in 5 of 10 risk deciles (mostly low-risk deciles over-predicted)
+   R-12        Monitoring Medium      Open Stressed scenario: PSI above 0.10 for utilization (0.1825), total_delinquency (0.1087),...
+   R-08      Data quality    Low      Open            DQ-08: Duplicate borrower records (all attributes identical) - 609 rows (0.41%)
+   R-14         GenAI use   High Mitigated                                       Compliance copilot sends text to external Gemini API
+   R-09 Model performance Medium Mitigated                       Gini 0.697, KS 0.5394 on hold-out (meets policy minimum 0.40 / 0.30)
+   R-13    Explainability Medium Mitigated                        SHAP reason codes produced for every applicant (top 3 risk drivers)

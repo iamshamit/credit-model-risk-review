@@ -1,0 +1,280 @@
+{
+  "explainability": {
+    "global_importance_mean_abs_shap": {
+      "utilization": 0.6144,
+      "age": 0.2203,
+      "open_credit_lines": 0.1266,
+      "total_delinquency": 0.1171,
+      "late_30_59": 0.114,
+      "log_income": 0.0875,
+      "late_90": 0.0642,
+      "debt_ratio": 0.0596,
+      "late_60_89": 0.0565,
+      "real_estate_loans": 0.0544,
+      "dependents": 0.0486,
+      "income_missing": 0.0051
+    },
+    "example_highest_risk_applicant": {
+      "pd": 0.9999,
+      "reasons": [
+        {
+          "feature": "total_delinquency",
+          "value": 47.0,
+          "impact": 5.078
+        },
+        {
+          "feature": "late_90",
+          "value": 12.0,
+          "impact": 3.934
+        },
+        {
+          "feature": "late_60_89",
+          "value": 5.0,
+          "impact": 1.903
+        }
+      ]
+    }
+  },
+  "fairness": {
+    "by_age_band": [
+      {
+        "age": "<30",
+        "approval_rate": 0.4486,
+        "good_borrowers_not_approved": 0.5054
+      },
+      {
+        "age": "30-44",
+        "approval_rate": 0.5751,
+        "good_borrowers_not_approved": 0.3806
+      },
+      {
+        "age": "45-59",
+        "approval_rate": 0.701,
+        "good_borrowers_not_approved": 0.2636
+      },
+      {
+        "age": "60+",
+        "approval_rate": 0.8769,
+        "good_borrowers_not_approved": 0.1075
+      }
+    ],
+    "disparate_impact_ratio": 0.5116,
+    "four_fifths_rule": "FAIL",
+    "without_age_feature": {
+      "auc": 0.8445,
+      "auc_with_age": 0.8485,
+      "by_age_band": [
+        {
+          "age": "<30",
+          "approval_rate": 0.5334,
+          "good_borrowers_not_approved": 0.4188
+        },
+        {
+          "age": "30-44",
+          "approval_rate": 0.6273,
+          "good_borrowers_not_approved": 0.3272
+        },
+        {
+          "age": "45-59",
+          "approval_rate": 0.6949,
+          "good_borrowers_not_approved": 0.27
+        },
+        {
+          "age": "60+",
+          "approval_rate": 0.8354,
+          "good_borrowers_not_approved": 0.148
+        }
+      ],
+      "disparate_impact_ratio": 0.6385,
+      "four_fifths_rule": "FAIL"
+    }
+  },
+  "drift": {
+    "train_vs_test": [
+      {
+        "feature": "utilization",
+        "psi": 0.0003,
+        "status": "Stable"
+      },
+      {
+        "feature": "age",
+        "psi": 0.0005,
+        "status": "Stable"
+      },
+      {
+        "feature": "late_30_59",
+        "psi": 0.0,
+        "status": "Stable"
+      },
+      {
+        "feature": "late_60_89",
+        "psi": 0.0,
+        "status": "Stable"
+      },
+      {
+        "feature": "late_90",
+        "psi": 0.0,
+        "status": "Stable"
+      },
+      {
+        "feature": "total_delinquency",
+        "psi": 0.0,
+        "status": "Stable"
+      },
+      {
+        "feature": "debt_ratio",
+        "psi": 0.0009,
+        "status": "Stable"
+      },
+      {
+        "feature": "log_income",
+        "psi": 0.0004,
+        "status": "Stable"
+      },
+      {
+        "feature": "open_credit_lines",
+        "psi": 0.0004,
+        "status": "Stable"
+      },
+      {
+        "feature": "real_estate_loans",
+        "psi": 0.0001,
+        "status": "Stable"
+      },
+      {
+        "feature": "dependents",
+        "psi": 0.0001,
+        "status": "Stable"
+      },
+      {
+        "feature": "SCORE",
+        "psi": 0.0004,
+        "status": "Stable"
+      }
+    ],
+    "train_vs_stressed_scenario": [
+      {
+        "feature": "utilization",
+        "psi": 0.1825,
+        "status": "Monitor"
+      },
+      {
+        "feature": "age",
+        "psi": 0.0988,
+        "status": "Stable"
+      },
+      {
+        "feature": "late_30_59",
+        "psi": 0.0966,
+        "status": "Stable"
+      },
+      {
+        "feature": "late_60_89",
+        "psi": 0.0,
+        "status": "Stable"
+      },
+      {
+        "feature": "late_90",
+        "psi": 0.0,
+        "status": "Stable"
+      },
+      {
+        "feature": "total_delinquency",
+        "psi": 0.1087,
+        "status": "Monitor"
+      },
+      {
+        "feature": "debt_ratio",
+        "psi": 0.0051,
+        "status": "Stable"
+      },
+      {
+        "feature": "log_income",
+        "psi": 0.2301,
+        "status": "Monitor"
+      },
+      {
+        "feature": "open_credit_lines",
+        "psi": 0.0098,
+        "status": "Stable"
+      },
+      {
+        "feature": "real_estate_loans",
+        "psi": 0.0114,
+        "status": "Stable"
+      },
+      {
+        "feature": "dependents",
+        "psi": 0.0012,
+        "status": "Stable"
+      },
+      {
+        "feature": "SCORE",
+        "psi": 0.2296,
+        "status": "Monitor"
+      }
+    ]
+  },
+  "calibration_by_decile": [
+    {
+      "decile": 1,
+      "borrowers": 4475,
+      "predicted_pd": 0.0099,
+      "actual_rate": 0.0049
+    },
+    {
+      "decile": 2,
+      "borrowers": 4475,
+      "predicted_pd": 0.0137,
+      "actual_rate": 0.0069
+    },
+    {
+      "decile": 3,
+      "borrowers": 4475,
+      "predicted_pd": 0.017,
+      "actual_rate": 0.0123
+    },
+    {
+      "decile": 4,
+      "borrowers": 4475,
+      "predicted_pd": 0.0205,
+      "actual_rate": 0.0145
+    },
+    {
+      "decile": 5,
+      "borrowers": 4475,
+      "predicted_pd": 0.0248,
+      "actual_rate": 0.0145
+    },
+    {
+      "decile": 6,
+      "borrowers": 4475,
+      "predicted_pd": 0.0316,
+      "actual_rate": 0.0328
+    },
+    {
+      "decile": 7,
+      "borrowers": 4475,
+      "predicted_pd": 0.0436,
+      "actual_rate": 0.0476
+    },
+    {
+      "decile": 8,
+      "borrowers": 4475,
+      "predicted_pd": 0.0657,
+      "actual_rate": 0.0697
+    },
+    {
+      "decile": 9,
+      "borrowers": 4475,
+      "predicted_pd": 0.107,
+      "actual_rate": 0.1164
+    },
+    {
+      "decile": 10,
+      "borrowers": 4475,
+      "predicted_pd": 0.3256,
+      "actual_rate": 0.3421
+    }
+  ]
+}

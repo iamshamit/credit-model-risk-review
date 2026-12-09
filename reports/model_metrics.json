@@ -1,0 +1,35 @@
+{
+  "cleaning": {
+    "rows_in": 150000,
+    "dropped_duplicates": 609,
+    "dropped_invalid_age_or_96_98_codes": 226,
+    "income_missing_flagged": 29141,
+    "rows_out": 149165
+  },
+  "train_rows": 104415,
+  "test_rows": 44750,
+  "auc": 0.8485,
+  "gini": 0.697,
+  "ks": 0.5394,
+  "avg_predicted_pd": 0.0659,
+  "actual_default_rate": 0.0662,
+  "decision_mix": {
+    "Approve": 0.7099,
+    "Refer to underwriter": 0.192,
+    "Decline": 0.0982
+  },
+  "coefficients": {
+    "utilization": 0.701,
+    "age": -0.264,
+    "late_30_59": 0.2248,
+    "late_60_89": 0.1278,
+    "late_90": 0.1599,
+    "total_delinquency": 0.228,
+    "debt_ratio": -0.1892,
+    "log_income": -0.1708,
+    "income_missing": 0.0074,
+    "open_credit_lines": 0.1662,
+    "real_estate_loans": 0.0747,
+    "dependents": 0.061
+  }
+}

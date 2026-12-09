@@ -1,0 +1,9 @@
+check_id,check,dimension,severity,rows_failed,pct_of_book,status
+DQ-01,Monthly income is missing,Completeness,High,29731,19.82,FAIL
+DQ-02,Number of dependents is missing,Completeness,Medium,3924,2.62,FAIL
+DQ-03,Borrower age below 18 (cannot legally borrow),Validity,High,1,0.0,FAIL
+DQ-04,Credit utilisation above 100% of limit,Validity,Medium,3321,2.21,FAIL
+DQ-05,"Late-payment counts of 96/98 (system codes, not real counts)",Validity,High,269,0.18,FAIL
+DQ-06,Debt ratio above 100x (likely raw debt stored instead of a ratio),Consistency,Medium,24380,16.25,FAIL
+DQ-07,Monthly income recorded as 0,Validity,Medium,1634,1.09,FAIL
+DQ-08,Duplicate borrower records (all attributes identical),Uniqueness,Low,609,0.41,FAIL
