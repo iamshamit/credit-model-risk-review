@@ -1,0 +1,15 @@
+﻿pandas==3.1.2
+numpy==2.4.6
+scikit-learn==1.9.1
+shap==0.54.1
+fairlearn==0.15.0
+joblib==1.6.0
+streamlit==1.68.0
+plotly==7.2.0
+presidio_analyzer==2.2.366
+presidio_anonymizer==2.2.366
+spacy==3.8.18
+python-dotenv==1.2.4
+google-genai==3.8.0
+pytest==9.2.0
+en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
