@@ -5,6 +5,8 @@ A risk-consulting style review of a retail **credit scorecard** (Probability of 
 audit the data, validate the model, test it for bias and drift, log every finding in a risk register,
 and use GenAI safely to explain the results.
 
+**Live demo:** https://credit-model-risk-review.streamlit.app
+
 **Group project** by [iamshamit](https://github.com/iamshamit) and [kumkum1012kaslikar](https://github.com/kumkum1012kaslikar).
 
 **Stack:** Python, SQL (SQLite), scikit-learn, SHAP, Fairlearn, Microsoft Presidio, Google Gemini, Streamlit.
