@@ -15,7 +15,7 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 from copilot import AllModelsBusyError, NoKeyError, ask, executive_summary  # noqa: E402
-from model import FEATURES, LGD, MODEL_PATH, decision, load_split, pd_to_score  # noqa: E402
+from model import FEATURES, LGD, MODEL_PATH, decision, pd_to_score  # noqa: E402
 from model_controls import explainer_for, reason_codes  # noqa: E402
 
 R = ROOT / "reports"
@@ -30,9 +30,8 @@ def reports():
 
 @st.cache_resource
 def model_and_explainer():
-    train_df, _, _ = load_split()
-    model = joblib.load(MODEL_PATH)["model"]
-    return model, explainer_for(model, train_df), train_df.log_income.median(), train_df.debt_ratio.median()
+    b = joblib.load(MODEL_PATH)
+    return b["model"], explainer_for(b["model"], b["shap_background"]), b["median_log_income"], b["median_debt_ratio"]
 
 
 dq, metrics, controls, register = reports()

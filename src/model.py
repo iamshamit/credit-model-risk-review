@@ -117,6 +117,10 @@ if __name__ == "__main__":
     }
     MODEL_PATH.parent.mkdir(exist_ok=True)
     (ROOT / "reports").mkdir(exist_ok=True)
-    joblib.dump({"model": model, "features": FEATURES}, MODEL_PATH)
+    # What the dashboard needs, so it can run without the raw dataset (e.g. when deployed)
+    joblib.dump({"model": model, "features": FEATURES,
+                 "shap_background": train_df[FEATURES].sample(100, random_state=0),
+                 "median_log_income": float(train_df.log_income.median()),
+                 "median_debt_ratio": float(train_df.debt_ratio.median())}, MODEL_PATH)
     (ROOT / "reports" / "model_metrics.json").write_text(json.dumps(metrics, indent=2))
     print(json.dumps(metrics, indent=2))
